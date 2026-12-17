@@ -5,8 +5,6 @@ Requer Python 3.11 ou superior. A biblioteca cobre autenticação, leitura de ma
 
 ## Instalação
 
-Após enviar o projeto ao Git privado e criar a tag, substitua o endereço e a tag pelos valores reais. Use uma chave SSH com acesso ao repositório.
-
 ```sh
 uv add "https://github.com/PINTOS-LTDA/pyuappi.git" --tag v0.1.0
 ```
