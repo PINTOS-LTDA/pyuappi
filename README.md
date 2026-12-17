@@ -5,16 +5,10 @@ Requer Python 3.11 ou superior. A biblioteca cobre autenticação, leitura de ma
 
 ## Instalação
 
-Para usar o pacote local em outro projeto, ajuste o caminho e execute:
-
-```sh
-uv add /caminho/para/pyuappi
-```
-
 Após enviar o projeto ao Git privado e criar a tag, substitua o endereço e a tag pelos valores reais. Use uma chave SSH com acesso ao repositório.
 
 ```sh
-uv add "git+ssh://git@servidor/empresa/pyuappi.git" --tag v0.1.0
+uv add "https://github.com/PINTOS-LTDA/pyuappi.git" --tag v0.1.0
 ```
 
 ## Primeiro uso
