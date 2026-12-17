@@ -1,0 +1,77 @@
+"""Public type contract. Also checked against the installed wheel with mypy."""
+
+from typing import assert_type
+from unittest import IsolatedAsyncioTestCase
+
+from pyuappi import (
+    AttributePage,
+    BatchResult,
+    Brand,
+    BrandPage,
+    PaginationInfo,
+    Product,
+    ProductPage,
+    ProductQueue,
+    ReservePage,
+    StockAlertQueue,
+    UappiClient,
+    domain,
+)
+from pyuappi.brands import Brands
+from pyuappi.products import models
+
+
+async def check_consumer(client: UappiClient) -> None:
+    page = assert_type(await client.brands.list(), BrandPage)
+    assert_type(page["info"], PaginationInfo)
+    assert_type(page["info"]["total"], int)
+    assert_type(page["marcas"], list[Brand])
+    brand = assert_type(await client.brands.get_by_id(7), Brand)
+    assert_type(await client.brands.get_by_code("0012"), Brand)
+    assert_type(brand["ativo"], bool)
+    assert_type(brand["dataCadastro"], str)
+    assert_type(brand.get("canaisVenda"), dict[str, object] | None)
+
+
+async def check_products(client: UappiClient) -> None:
+    products = client.products
+    page = assert_type(await products.list(sku=["a", "b"]), ProductPage)
+    assert_type(page["produtos"], list[Product])
+    product = assert_type(await products.get_by_sku("0012"), Product)
+    assert_type(product["estoque"], int)
+    assert_type(product["armazens"][0]["principal"], bool)
+    assert_type(await products.get_by_id(1), Product)
+    assert_type(await products.attributes("abc"), AttributePage)
+    assert_type(await products.reserves(), ReservePage)
+    assert_type(await products.stock_alert_queue(), StockAlertQueue)
+    assert_type(await products.queue(), ProductQueue)
+    assert_type(await products.update_stock([{"sku": "abc", "estoque": 0}]), BatchResult)
+    assert_type(await products.update(1, {"ativo": False}), Product)
+
+
+class ApplicationTests(IsolatedAsyncioTestCase):
+    def test_public_model_imports(self) -> None:
+        self.assertIs(domain.Brand, Brand)
+        self.assertIs(domain.BrandPage, BrandPage)
+        self.assertIs(domain.PaginationInfo, PaginationInfo)
+        self.assertIs(models.Product, Product)
+        self.assertIs(models.BatchResult, BatchResult)
+        self.assertIs(models.ReservePage, ReservePage)
+
+    async def test_application_preserves_identifier_kind(self) -> None:
+        # The application can run without an HTTP client or credentials.
+        class Reader:
+            async def page(self, offset: int, limit: int) -> BrandPage:
+                raise AssertionError("unexpected page request")
+
+            async def lookup(self, identifier: int | str) -> Brand:
+                seen.append(identifier)
+                raise LookupError
+
+        seen: list[int | str] = []
+        brands = Brands(Reader())
+        with self.assertRaises(LookupError):
+            await brands.get_by_code("0012")
+        with self.assertRaises(LookupError):
+            await brands.get_by_id(12)
+        self.assertEqual(seen, ["0012", 12])

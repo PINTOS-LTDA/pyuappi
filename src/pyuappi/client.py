@@ -1,0 +1,42 @@
+from typing import Self
+
+import httpx
+
+from .brands import Brands
+from .infrastructure.brands import UappiBrandReader
+from .infrastructure.http import UappiHTTP
+from .infrastructure.products import UappiProducts
+from .products import Products
+
+
+class UappiClient:
+    """Share one client per credential pair on a single asyncio event loop."""
+
+    def __init__(
+        self,
+        *,
+        base_url: str,
+        api_key: str,
+        secret_key: str,
+        timeout: float = 90,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ):
+        self._session = UappiHTTP(
+            base_url=base_url,
+            api_key=api_key,
+            secret_key=secret_key,
+            timeout=timeout,
+            transport=transport,
+        )
+        self.products = Products(UappiProducts(self._session))
+        self.brands = Brands(UappiBrandReader(self._session))
+
+    async def __aenter__(self) -> Self:
+        self._session.check_open()
+        return self
+
+    async def __aexit__(self, *args: object) -> None:
+        await self.aclose()
+
+    async def aclose(self) -> None:
+        await self._session.aclose()
