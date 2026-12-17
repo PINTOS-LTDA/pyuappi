@@ -8,6 +8,12 @@ from pyuappi import (
     BatchResult,
     Brand,
     BrandPage,
+    CompositionChange,
+    Order,
+    OrderBlockingPage,
+    OrderPage,
+    OrderQueue,
+    OrderTransactions,
     PaginationInfo,
     Product,
     ProductPage,
@@ -47,6 +53,20 @@ async def check_products(client: UappiClient) -> None:
     assert_type(await products.queue(), ProductQueue)
     assert_type(await products.update_stock([{"sku": "abc", "estoque": 0}]), BatchResult)
     assert_type(await products.update(1, {"ativo": False}), Product)
+
+
+async def check_orders(client: UappiClient) -> None:
+    orders = client.orders
+    assert_type(await orders.list(status=[1, 2], assinatura=False), OrderPage)
+    assert_type(await orders.get("001-2"), Order)
+    assert_type(await orders.queue(possuiServico=True), OrderQueue)
+    assert_type(await orders.transactions("001-2"), OrderTransactions)
+    assert_type(await orders.blocking(usuario=1), OrderBlockingPage)
+    assert_type(await orders.get_composition_change(1), CompositionChange)
+    assert_type(
+        await orders.update_composition([{"idPedidoItem": 1, "alteracao": {"valorFrete": 0}}]),
+        BatchResult,
+    )
 
 
 class ApplicationTests(IsolatedAsyncioTestCase):

@@ -54,7 +54,28 @@ PRODUCT_ROUTES = {
     "products.ack_stock_alert": Route("DELETE", "products/stock-alerts/queue/{}", 12_000, 204),
 }
 
+ORDER_ROUTES = {
+    "orders.list": Route("GET", "orders", 120, collection="pedidos"),
+    "orders.get": Route("GET", "orders/{}"),
+    "orders.transactions": Route("GET", "orders/{}/payments/transactions", collection="transacoes"),
+    "orders.create": Route("POST", "orders", status=201),
+    "orders.queue": Route("GET", "orders/queue", 120, collection="pedidos"),
+    "orders.ack": Route("DELETE", "orders/queue/{}", 12_000, 204),
+    "orders.ack_many": Route("DELETE", "orders/queue", 1_000, 204),
+    "orders.update_status": Route("PUT", "orders/{}/status", status=204),
+    "orders.create_internal_sale": Route("POST", "orders/internal-sale", status=204),
+    "orders.update_more_info": Route("PUT", "orders/{}/more-info", status=204),
+    "orders.blocking": Route("GET", "orders/blocking", 120, collection="pedidos"),
+    "orders.update_blocking_status": Route("PUT", "orders/blocking/status", 120),
+    "orders.get_composition_change": Route(
+        "GET", "orders/change-composition/{}", collection="historicoAlteracoes"
+    ),
+    "orders.update_composition": Route("PUT", "orders/change-composition-batch"),
+    "orders.remove_composition": Route("DELETE", "orders/change-composition-batch", status=204),
+}
+
 ROUTES = {
+    **ORDER_ROUTES,
     "auth": Route("POST", "auth", 30, status=201),
     # Preserve the original operation names exposed by brand errors.
     "list": Route("GET", "brands", 120, collection="marcas"),

@@ -5,7 +5,9 @@ import httpx
 from .brands import Brands
 from .infrastructure.brands import UappiBrandReader
 from .infrastructure.http import UappiHTTP
+from .infrastructure.orders import UappiOrders
 from .infrastructure.products import UappiProducts
+from .orders import Orders
 from .products import Products
 
 
@@ -29,6 +31,7 @@ class UappiClient:
             transport=transport,
         )
         self.products = Products(UappiProducts(self._session))
+        self.orders = Orders(UappiOrders(self._session))
         self.brands = Brands(UappiBrandReader(self._session))
 
     async def __aenter__(self) -> Self:
