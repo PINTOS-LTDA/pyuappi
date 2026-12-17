@@ -1,7 +1,7 @@
 # pyuappi
 
 Cliente assíncrono para a [API Uappi v2](https://developers.uappi.com.br/docs/uappi/api/v2).
-Requer Python 3.11 ou superior. A biblioteca cobre autenticação, leitura de marcas e as 26 rotas de [Produtos](https://developers.uappi.com.br/docs/uappi/api/v2#products).
+Requer Python 3.11 ou superior. A biblioteca cobre autenticação, leitura de marcas, as 15 rotas de [Pedidos](docs/orders.md) e as 26 rotas de [Produtos](https://developers.uappi.com.br/docs/uappi/api/v2#products).
 
 ## Instalação
 
@@ -88,6 +88,18 @@ pagina = await client.products.list(sku=["0012", "A-01"], limit=20)
 
 Consulte o [guia de Produtos](docs/products.md) para as 26 rotas, os limites por operação, as gravações em lote e a confirmação de filas.
 
+## Pedidos
+
+Use o número de pedido como texto para preservar zeros à esquerda e sufixos de subpedidos.
+
+```python
+pagina = await client.orders.list(status=[1, 3], limit=20)
+for pedido in pagina["pedidos"]:
+    print(pedido["numeroPedido"])
+```
+
+O [guia de Pedidos](docs/orders.md) cobre as 15 rotas, os filtros, as alterações de status e a confirmação da fila.
+
 ## Autenticação e limites
 
 A primeira chamada autentica o cliente. A Uappi documenta 30 minutos de validade e revoga o token anterior a cada emissão. Em caso de 401 numa operação protegida, as tarefas compartilham a renovação e cada operação pode ser repetida uma vez. Um 401 na autenticação encerra a chamada.
@@ -126,6 +138,7 @@ O [cliente](src/pyuappi/client.py) conecta os serviços aos adaptadores. A aplic
 | Local em `src/pyuappi/` | Responsabilidade |
 | --- | --- |
 | [brands/](src/pyuappi/brands) | Modelos de marca, serviço `Brands` e interface `BrandReader`. |
+| [orders/](src/pyuappi/orders) | Serviço `Orders`, interface `OrderGateway` e modelos de pedidos. |
 | [products/](src/pyuappi/products) | Serviço `Products`, interface `ProductGateway` e modelos separados em catálogo, lotes, reservas e alertas. |
 | [pagination.py](src/pyuappi/pagination.py) | Informações de página e validação de limites compartilhadas. |
 | [infrastructure/](src/pyuappi/infrastructure) | Adaptadores de cada recurso, sessão HTTP, autenticação e controle das cotas. |
