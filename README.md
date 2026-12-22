@@ -6,7 +6,7 @@ Requer Python 3.11 ou superior. A biblioteca cobre autenticação, leitura de ma
 ## Instalação
 
 ```sh
-uv add "https://github.com/PINTOS-LTDA/pyuappi.git" --tag v0.3.0
+uv add "https://github.com/PINTOS-LTDA/pyuappi.git" --tag v0.4.0
 ```
 
 ## Primeiro uso
