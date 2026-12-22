@@ -1,7 +1,7 @@
 # pyuappi
 
 Cliente assíncrono para a [API Uappi v2](https://developers.uappi.com.br/docs/uappi/api/v2).
-Requer Python 3.11 ou superior. A biblioteca cobre autenticação, leitura de marcas, as 6 rotas de [Categorias](docs/categories.md), as 15 rotas de [Pedidos](docs/orders.md) e as 26 rotas de [Produtos](https://developers.uappi.com.br/docs/uappi/api/v2#products).
+Requer Python 3.11 ou superior. A biblioteca cobre autenticação, leitura de marcas, as 3 rotas de [Mídias](docs/media.md), as 6 rotas de [Categorias](docs/categories.md), as 15 rotas de [Pedidos](docs/orders.md) e as 26 rotas de [Produtos](https://developers.uappi.com.br/docs/uappi/api/v2#products).
 
 ## Instalação
 
@@ -97,6 +97,18 @@ pagina = await client.products.list(sku=["0012", "A-01"], limit=20)
 
 Consulte o [guia de Produtos](docs/products.md) para as 26 rotas, os limites por operação, as gravações em lote e a confirmação de filas.
 
+## Mídias
+
+Use o ID ou SKU do produto para cadastrar imagens. Cada item aceita uma URL ou conteúdo em Base64.
+
+```python
+imagens = await client.media.create("0012", [
+    {"tipo": "imagem", "url": "https://loja.exemplo.com.br/frente.jpg"},
+])
+```
+
+O [guia de Mídias](docs/media.md) mostra como atualizar e excluir imagens pelo ID da mídia e explica os limites de cada operação.
+
 ## Pedidos
 
 Use o número de pedido como texto para preservar zeros à esquerda e sufixos de subpedidos.
@@ -149,6 +161,7 @@ O [cliente](src/pyuappi/client.py) conecta os serviços aos adaptadores. A aplic
 | --- | --- |
 | [brands/](src/pyuappi/brands) | Modelos de marca, serviço `Brands` e interface `BrandReader`. |
 | [categories/](src/pyuappi/categories) | Modelos, serviço `Categories` e interface `CategoryGateway`. |
+| [media/](src/pyuappi/media) | Cadastro, atualização e exclusão de mídias de produtos. |
 | [orders/](src/pyuappi/orders) | Serviço `Orders`, interface `OrderGateway` e modelos de pedidos. |
 | [products/](src/pyuappi/products) | Serviço `Products`, interface `ProductGateway` e modelos separados em catálogo, lotes, reservas e alertas. |
 | [pagination.py](src/pyuappi/pagination.py) | Informações de página e validação de limites compartilhadas. |
