@@ -30,6 +30,9 @@ from pyuappi import (
     ReservePage,
     StockAlertQueue,
     UappiClient,
+    Warehouse,
+    WarehouseInput,
+    WarehousePage,
     domain,
 )
 from pyuappi.brands import Brands
@@ -46,6 +49,17 @@ async def check_consumer(client: UappiClient) -> None:
     assert_type(brand["ativo"], bool)
     assert_type(brand["dataCadastro"], str)
     assert_type(brand.get("canaisVenda"), dict[str, object] | None)
+
+
+async def check_warehouses(client: UappiClient, data: WarehouseInput) -> None:
+    warehouses = client.warehouses
+    page = assert_type(await warehouses.list(codigo="0001|0002"), WarehousePage)
+    assert_type(page["info"], PaginationInfo)
+    assert_type(page["armazens"], list[Warehouse])
+    warehouse = assert_type(await warehouses.get_by_id(7), Warehouse)
+    assert_type(warehouse["cnaesBloqueados"], list[str | int])
+    assert_type(data.get("cnaesBloqueados"), list[int] | None)
+    assert_type(await warehouses.create(data), Warehouse)
 
 
 async def check_categories(client: UappiClient, data: CategoryInput) -> None:

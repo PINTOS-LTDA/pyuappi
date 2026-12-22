@@ -41,6 +41,10 @@ class ProductNotFoundError(UappiError):
     pass
 
 
+class WarehouseNotFoundError(UappiError):
+    pass
+
+
 class PermissionDeniedError(UappiError):
     pass
 

@@ -7,6 +7,7 @@ from ..errors import (
     CategoryNotFoundError,
     ProductNotFoundError,
     UappiError,
+    WarehouseNotFoundError,
 )
 
 
@@ -95,7 +96,14 @@ MEDIA_ROUTES = {
     "media.delete": Route("DELETE", "media/products", 120, status=204),
 }
 
+WAREHOUSE_ROUTES = {
+    "warehouses.list": Route("GET", "warehouses", 240, collection="armazens"),
+    "warehouses.lookup": Route("GET", "warehouses/{}", not_found=WarehouseNotFoundError),
+    "warehouses.create": Route("POST", "warehouses", status=201),
+}
+
 ROUTES = {
+    **WAREHOUSE_ROUTES,
     **MEDIA_ROUTES,
     **CATEGORY_ROUTES,
     **ORDER_ROUTES,

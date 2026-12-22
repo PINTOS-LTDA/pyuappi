@@ -1,12 +1,12 @@
 # pyuappi
 
 Cliente assíncrono para a [API Uappi v2](https://developers.uappi.com.br/docs/uappi/api/v2).
-Requer Python 3.11 ou superior. A biblioteca cobre autenticação, leitura de marcas, as 3 rotas de [Mídias](docs/media.md), as 6 rotas de [Categorias](docs/categories.md), as 15 rotas de [Pedidos](docs/orders.md) e as 26 rotas de [Produtos](https://developers.uappi.com.br/docs/uappi/api/v2#products).
+Requer Python 3.11 ou superior. A biblioteca cobre autenticação, leitura de marcas, as 3 rotas de [Armazéns](docs/warehouses.md), as 3 rotas de [Mídias](docs/media.md), as 6 rotas de [Categorias](docs/categories.md), as 15 rotas de [Pedidos](docs/orders.md) e as 26 rotas de [Produtos](https://developers.uappi.com.br/docs/uappi/api/v2#products).
 
 ## Instalação
 
 ```sh
-uv add "https://github.com/PINTOS-LTDA/pyuappi.git" --tag v0.4.0
+uv add "https://github.com/PINTOS-LTDA/pyuappi.git" --tag v0.5.0
 ```
 
 ## Primeiro uso
@@ -76,6 +76,15 @@ while True:
         break
     offset += len(marcas)
 ```
+
+## Armazéns
+
+```python
+pagina = await client.warehouses.list(codigo="0001|0002")
+armazem = await client.warehouses.get_by_id(7)
+```
+
+O [guia de Armazéns](docs/warehouses.md) detalha os filtros, o cadastro e a escolha do armazém principal.
 
 ## Categorias
 
@@ -147,6 +156,7 @@ Importe as exceções diretamente de `pyuappi`. Falhas da API derivam de `UappiE
 | `BrandNotFoundError` | Consulta individual de marca retornou 404 |
 | `CategoryNotFoundError` | Consulta individual de categoria retornou 404 |
 | `ProductNotFoundError` | Consulta individual de produto retornou 404 |
+| `WarehouseNotFoundError` | Consulta individual de armazém retornou 404 |
 | `RateLimitError` | Limite atingido ou espera inviável. `retry_after` indica os segundos restantes |
 | `RequestTimeoutError` | Prazo esgotado |
 | `TransportError` | Falha de comunicação |
@@ -164,6 +174,7 @@ O [cliente](src/pyuappi/client.py) conecta os serviços aos adaptadores. A aplic
 | [media/](src/pyuappi/media) | Cadastro, atualização e exclusão de mídias de produtos. |
 | [orders/](src/pyuappi/orders) | Serviço `Orders`, interface `OrderGateway` e modelos de pedidos. |
 | [products/](src/pyuappi/products) | Serviço `Products`, interface `ProductGateway` e modelos separados em catálogo, lotes, reservas e alertas. |
+| [warehouses/](src/pyuappi/warehouses) | Modelos, serviço `Warehouses` e interface `WarehouseGateway` para consulta e cadastro. |
 | [pagination.py](src/pyuappi/pagination.py) | Informações de página e validação de limites compartilhadas. |
 | [infrastructure/](src/pyuappi/infrastructure) | Adaptadores de cada recurso, sessão HTTP, autenticação e controle das cotas. |
 | [infrastructure/routes.py](src/pyuappi/infrastructure/routes.py) | Métodos, caminhos, requisições por minuto e respostas esperadas. |

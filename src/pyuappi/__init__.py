@@ -20,6 +20,7 @@ from .errors import (
     RequestTimeoutError,
     TransportError,
     UappiError,
+    WarehouseNotFoundError,
 )
 from .media import Base64Image, MediaInput, MediaResult, MediaUpdate, URLImage
 from .orders.models import (
@@ -59,6 +60,7 @@ from .products.models import (
     StockAlertQueue,
     StockUpdate,
 )
+from .warehouses import Warehouse, WarehouseInput, WarehousePage
 
 __all__ = [
     "APIError",
@@ -119,4 +121,8 @@ __all__ = [
     "URLImage",
     "UappiClient",
     "UappiError",
+    "Warehouse",
+    "WarehouseInput",
+    "WarehouseNotFoundError",
+    "WarehousePage",
 ]

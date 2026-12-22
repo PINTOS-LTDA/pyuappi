@@ -10,9 +10,11 @@ from .infrastructure.http import UappiHTTP
 from .infrastructure.media import UappiMedia
 from .infrastructure.orders import UappiOrders
 from .infrastructure.products import UappiProducts
+from .infrastructure.warehouses import UappiWarehouses
 from .media import Media
 from .orders import Orders
 from .products import Products
+from .warehouses import Warehouses
 
 
 class UappiClient:
@@ -39,6 +41,7 @@ class UappiClient:
         self.products = Products(UappiProducts(self._session))
         self.orders = Orders(UappiOrders(self._session))
         self.brands = Brands(UappiBrandReader(self._session))
+        self.warehouses = Warehouses(UappiWarehouses(self._session))
 
     async def __aenter__(self) -> Self:
         self._session.check_open()
