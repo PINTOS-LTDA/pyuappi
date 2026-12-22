@@ -1,9 +1,18 @@
 from .brands import Brand, BrandPage
+from .categories import (
+    Category,
+    CategoryBatchResult,
+    CategoryBatchUpdate,
+    CategoryInput,
+    CategoryPage,
+    CategoryUpdate,
+)
 from .client import UappiClient
 from .errors import (
     APIError,
     AuthenticationError,
     BrandNotFoundError,
+    CategoryNotFoundError,
     InvalidResponseError,
     PermissionDeniedError,
     ProductNotFoundError,
@@ -60,6 +69,13 @@ __all__ = [
     "Brand",
     "BrandNotFoundError",
     "BrandPage",
+    "Category",
+    "CategoryBatchResult",
+    "CategoryBatchUpdate",
+    "CategoryInput",
+    "CategoryNotFoundError",
+    "CategoryPage",
+    "CategoryUpdate",
     "ChannelUpdate",
     "CompositionChange",
     "CompositionUpdate",

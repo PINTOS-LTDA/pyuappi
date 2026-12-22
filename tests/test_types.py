@@ -8,6 +8,12 @@ from pyuappi import (
     BatchResult,
     Brand,
     BrandPage,
+    Category,
+    CategoryBatchResult,
+    CategoryBatchUpdate,
+    CategoryInput,
+    CategoryPage,
+    CategoryUpdate,
     CompositionChange,
     Order,
     OrderBlockingPage,
@@ -37,6 +43,22 @@ async def check_consumer(client: UappiClient) -> None:
     assert_type(brand["ativo"], bool)
     assert_type(brand["dataCadastro"], str)
     assert_type(brand.get("canaisVenda"), dict[str, object] | None)
+
+
+async def check_categories(client: UappiClient, data: CategoryInput) -> None:
+    categories = client.categories
+    page = assert_type(await categories.list(), CategoryPage)
+    assert_type(page["categorias"], list[Category])
+    assert_type(page["info"], PaginationInfo)
+    category = assert_type(await categories.get_by_id(7), Category)
+    assert_type(category.get("canaisVenda"), list[int] | None)
+    assert_type(await categories.get_by_code("001"), Category)
+    assert_type(await categories.create(data), Category)
+    change: CategoryUpdate = {"codigo": "", "canaisVenda": [0]}
+    assert_type(await categories.update(7, change), Category)
+    assert_type(await categories.create_batch([data]), CategoryBatchResult)
+    item: CategoryBatchUpdate = {"identificador": "codigo", "codigo": "001", "ativo": False}
+    assert_type(await categories.update_batch([item]), CategoryBatchResult)
 
 
 async def check_products(client: UappiClient) -> None:

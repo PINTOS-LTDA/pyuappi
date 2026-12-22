@@ -3,7 +3,9 @@ from typing import Self
 import httpx
 
 from .brands import Brands
+from .categories import Categories
 from .infrastructure.brands import UappiBrandReader
+from .infrastructure.categories import UappiCategories
 from .infrastructure.http import UappiHTTP
 from .infrastructure.orders import UappiOrders
 from .infrastructure.products import UappiProducts
@@ -30,6 +32,7 @@ class UappiClient:
             timeout=timeout,
             transport=transport,
         )
+        self.categories = Categories(UappiCategories(self._session))
         self.products = Products(UappiProducts(self._session))
         self.orders = Orders(UappiOrders(self._session))
         self.brands = Brands(UappiBrandReader(self._session))

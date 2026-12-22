@@ -1,7 +1,13 @@
 from typing import NamedTuple
 from urllib.parse import quote
 
-from ..errors import APIError, BrandNotFoundError, ProductNotFoundError, UappiError
+from ..errors import (
+    APIError,
+    BrandNotFoundError,
+    CategoryNotFoundError,
+    ProductNotFoundError,
+    UappiError,
+)
 
 
 class Route(NamedTuple):
@@ -74,7 +80,17 @@ ORDER_ROUTES = {
     "orders.remove_composition": Route("DELETE", "orders/change-composition-batch", status=204),
 }
 
+CATEGORY_ROUTES = {
+    "categories.list": Route("GET", "categories", 120, collection="categorias"),
+    "categories.lookup": Route("GET", "categories/{}", not_found=CategoryNotFoundError),
+    "categories.create": Route("POST", "categories", 120, status=201),
+    "categories.update": Route("PUT", "categories/{}", 120),
+    "categories.create_batch": Route("POST", "categories/batch", 120, collection="categorias"),
+    "categories.update_batch": Route("PUT", "categories/batch", 120, collection="categorias"),
+}
+
 ROUTES = {
+    **CATEGORY_ROUTES,
     **ORDER_ROUTES,
     "auth": Route("POST", "auth", 30, status=201),
     # Preserve the original operation names exposed by brand errors.

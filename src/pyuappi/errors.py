@@ -33,6 +33,10 @@ class BrandNotFoundError(UappiError):
     pass
 
 
+class CategoryNotFoundError(UappiError):
+    pass
+
+
 class ProductNotFoundError(UappiError):
     pass
 
