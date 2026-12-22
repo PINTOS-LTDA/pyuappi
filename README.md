@@ -1,12 +1,12 @@
 # pyuappi
 
 Cliente assíncrono para a [API Uappi v2](https://developers.uappi.com.br/docs/uappi/api/v2).
-Requer Python 3.11 ou superior. A biblioteca cobre autenticação, leitura de marcas, as 3 rotas de [Armazéns](docs/warehouses.md), as 3 rotas de [Mídias](docs/media.md), as 6 rotas de [Categorias](docs/categories.md), as 15 rotas de [Pedidos](docs/orders.md) e as 26 rotas de [Produtos](https://developers.uappi.com.br/docs/uappi/api/v2#products).
+Requer Python 3.11 ou superior. A biblioteca cobre autenticação, as 2 rotas de [Marcas](docs/brands.md), as 3 rotas de [Armazéns](docs/warehouses.md), as 3 rotas de [Mídias](docs/media.md), as 6 rotas de [Categorias](docs/categories.md), as 15 rotas de [Pedidos](docs/orders.md) e as 26 rotas de [Produtos](https://developers.uappi.com.br/docs/uappi/api/v2#products).
 
 ## Instalação
 
 ```sh
-uv add "https://github.com/PINTOS-LTDA/pyuappi.git" --tag v0.5.0
+uv add "https://github.com/PINTOS-LTDA/pyuappi.git" --tag v0.6.0
 ```
 
 ## Primeiro uso
@@ -44,38 +44,9 @@ asyncio.run(main())
 
 Em aplicações com um loop de eventos ativo, use `await` diretamente. Mantenha uma instância por par de credenciais e compartilhe-a entre as tarefas. Se não usar `async with`, aguarde as operações e chame `await client.aclose()` no encerramento.
 
-### Modelos tipados
+## Marcas
 
-O pacote inclui `py.typed`. Os modelos são `TypedDict` e preservam os dicionários da [API v2, seção Marcas](https://developers.uappi.com.br/docs/uappi/api/v2). O editor pode inferir os tipos das consultas sem anotações adicionais.
-
-```python
-from pyuappi import Brand, BrandPage, PaginationInfo, UappiClient
-
-
-async def primeira_pagina(client: UappiClient) -> list[Brand]:
-    pagina: BrandPage = await client.brands.list()
-    info: PaginationInfo = pagina["info"]
-    print(info["total"])
-    return [marca for marca in pagina["marcas"] if marca["ativo"]]
-```
-
-`get_by_id` e `get_by_code` retornam `Brand`. O campo `dataCadastro` continua sendo uma string. Os exemplos omitem `canaisVenda` e `info.filtros`, então use `.get()` para esses campos. O cliente preserva campos extras. A tipagem é estática. Em execução, o adaptador verifica a estrutura da página e dos objetos, sem validar cada atributo individualmente.
-
-### Paginação
-
-Cada leitura retorna um dicionário com os campos originais da API. O cliente envia `offset` e `limit` mesmo quando você usa os padrões 0 e 100. Para percorrer as páginas dentro do contexto do cliente:
-
-```python
-offset = 0
-while True:
-    pagina = await client.brands.list(offset=offset, limit=100)
-    marcas = pagina["marcas"]
-    for marca in marcas:
-        print(marca["nome"])
-    if not marcas or not pagina["info"].get("next"):
-        break
-    offset += len(marcas)
-```
+O [guia de Marcas](docs/brands.md) detalha as consultas por ID e código, a paginação, os modelos tipados e a migração dos nomes de operação e da interface de acesso.
 
 ## Armazéns
 
@@ -169,7 +140,7 @@ O [cliente](src/pyuappi/client.py) conecta os serviços aos adaptadores. A aplic
 
 | Local em `src/pyuappi/` | Responsabilidade |
 | --- | --- |
-| [brands/](src/pyuappi/brands) | Modelos de marca, serviço `Brands` e interface `BrandReader`. |
+| [brands/](src/pyuappi/brands) | Modelos de marca, serviço `Brands` e interface `BrandGateway`. |
 | [categories/](src/pyuappi/categories) | Modelos, serviço `Categories` e interface `CategoryGateway`. |
 | [media/](src/pyuappi/media) | Cadastro, atualização e exclusão de mídias de produtos. |
 | [orders/](src/pyuappi/orders) | Serviço `Orders`, interface `OrderGateway` e modelos de pedidos. |
