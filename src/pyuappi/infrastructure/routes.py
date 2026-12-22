@@ -81,6 +81,11 @@ ORDER_ROUTES = {
     "orders.remove_composition": Route("DELETE", "orders/change-composition-batch", status=204),
 }
 
+BRAND_ROUTES = {
+    "brands.list": Route("GET", "brands", 120, collection="marcas"),
+    "brands.lookup": Route("GET", "brands/{}", not_found=BrandNotFoundError),
+}
+
 CATEGORY_ROUTES = {
     "categories.list": Route("GET", "categories", 120, collection="categorias"),
     "categories.lookup": Route("GET", "categories/{}", not_found=CategoryNotFoundError),
@@ -108,8 +113,6 @@ ROUTES = {
     **CATEGORY_ROUTES,
     **ORDER_ROUTES,
     "auth": Route("POST", "auth", 30, status=201),
-    # Preserve the original operation names exposed by brand errors.
-    "list": Route("GET", "brands", 120, collection="marcas"),
-    "lookup": Route("GET", "brands/{}", not_found=BrandNotFoundError),
+    **BRAND_ROUTES,
     **PRODUCT_ROUTES,
 }

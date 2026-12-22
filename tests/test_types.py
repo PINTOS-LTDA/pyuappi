@@ -33,9 +33,11 @@ from pyuappi import (
     Warehouse,
     WarehouseInput,
     WarehousePage,
-    domain,
+    brands,
+    pagination,
 )
-from pyuappi.brands import Brands
+from pyuappi.brands import BrandGateway, Brands
+from pyuappi.brands.service import BrandAction
 from pyuappi.products import models
 
 
@@ -121,27 +123,40 @@ async def check_orders(client: UappiClient) -> None:
 
 class ApplicationTests(IsolatedAsyncioTestCase):
     def test_public_model_imports(self) -> None:
-        self.assertIs(domain.Brand, Brand)
-        self.assertIs(domain.BrandPage, BrandPage)
-        self.assertIs(domain.PaginationInfo, PaginationInfo)
+        self.assertIs(brands.Brand, Brand)
+        self.assertIs(brands.BrandPage, BrandPage)
+        self.assertIs(pagination.PaginationInfo, PaginationInfo)
         self.assertIs(models.Product, Product)
         self.assertIs(models.BatchResult, BatchResult)
         self.assertIs(models.ReservePage, ReservePage)
 
     async def test_application_preserves_identifier_kind(self) -> None:
         # The application can run without an HTTP client or credentials.
-        class Reader:
-            async def page(self, offset: int, limit: int) -> BrandPage:
-                raise AssertionError("unexpected page request")
-
-            async def lookup(self, identifier: int | str) -> Brand:
-                seen.append(identifier)
+        class Gateway:
+            async def execute(
+                self,
+                action: BrandAction,
+                identifier: int | str | None = None,
+                *,
+                params: dict[str, str | int] | None = None,
+            ) -> dict[str, object]:
+                seen.append((action, identifier, params))
                 raise LookupError
 
-        seen: list[int | str] = []
-        brands = Brands(Reader())
+        seen: list[tuple[str, int | str | None, dict[str, str | int] | None]] = []
+        gateway: BrandGateway = Gateway()
+        service = Brands(gateway)
         with self.assertRaises(LookupError):
-            await brands.get_by_code("0012")
+            await service.list(offset=20, limit=10)
         with self.assertRaises(LookupError):
-            await brands.get_by_id(12)
-        self.assertEqual(seen, ["0012", 12])
+            await service.get_by_code("0012")
+        with self.assertRaises(LookupError):
+            await service.get_by_id(12)
+        self.assertEqual(
+            seen,
+            [
+                ("list", None, {"offset": 20, "limit": 10}),
+                ("lookup", "0012", None),
+                ("lookup", 12, None),
+            ],
+        )

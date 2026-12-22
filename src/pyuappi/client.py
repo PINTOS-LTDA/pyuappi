@@ -4,7 +4,7 @@ import httpx
 
 from .brands import Brands
 from .categories import Categories
-from .infrastructure.brands import UappiBrandReader
+from .infrastructure.brands import UappiBrands
 from .infrastructure.categories import UappiCategories
 from .infrastructure.http import UappiHTTP
 from .infrastructure.media import UappiMedia
@@ -40,7 +40,7 @@ class UappiClient:
         self.media = Media(UappiMedia(self._session))
         self.products = Products(UappiProducts(self._session))
         self.orders = Orders(UappiOrders(self._session))
-        self.brands = Brands(UappiBrandReader(self._session))
+        self.brands = Brands(UappiBrands(self._session))
         self.warehouses = Warehouses(UappiWarehouses(self._session))
 
     async def __aenter__(self) -> Self:

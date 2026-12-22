@@ -1,4 +1,4 @@
 from .models import Brand, BrandPage
-from .service import BrandReader, Brands
+from .service import BrandGateway, Brands
 
-__all__ = ["Brand", "BrandPage", "BrandReader", "Brands"]
+__all__ = ["Brand", "BrandGateway", "BrandPage", "Brands"]

@@ -1,10 +1,22 @@
 import httpx
 
-from pyuappi import APIError, BrandNotFoundError, InvalidResponseError
+from pyuappi import APIError, BrandNotFoundError, InvalidResponseError, RequestTimeoutError
+from pyuappi.infrastructure.routes import BRAND_ROUTES, ROUTES
 from tests.helpers import BRAND, PAGE, Case, auth, ok
 
 
 class BrandsTests(Case):
+    def test_routes_and_quotas(self):
+        self.assertEqual(
+            {key: route.rpm for key, route in BRAND_ROUTES.items()},
+            {"brands.list": 120, "brands.lookup": 60},
+        )
+        for key, route in BRAND_ROUTES.items():
+            self.assertIs(ROUTES[key], route)
+            self.assertEqual((route.method, route.status), ("GET", 200))
+        self.assertNotIn("list", ROUTES)
+        self.assertNotIn("lookup", ROUTES)
+
     async def test_page_and_lookups(self):
         page = {
             "marcas": [BRAND],
@@ -39,16 +51,41 @@ class BrandsTests(Case):
         self.assertFalse(self.requests)
 
     async def test_not_found_only_for_lookup(self):
-        client = self.client(auth(), httpx.Response(404), httpx.Response(404))
-        with self.assertRaises(BrandNotFoundError):
+        client = self.client(
+            auth(),
+            httpx.Response(404, headers={"Request-Id": "r1"}),
+            httpx.Response(404, headers={"Request-Id": "r2"}),
+        )
+        with self.assertRaises(BrandNotFoundError) as lookup:
             await client.brands.get_by_code("bad")
-        with self.assertRaises(APIError):
+        with self.assertRaises(APIError) as page:
             await client.brands.list()
+        for error, operation, request_id in (
+            (lookup.exception, "brands.lookup", "r1"),
+            (page.exception, "brands.list", "r2"),
+        ):
+            self.assertEqual(
+                (error.operation, error.status, error.request_id), (operation, 404, request_id)
+            )
+
+    async def test_lookup_timeout(self):
+        async def handler(request):
+            if request.url.path.endswith("/auth"):
+                return auth()
+            raise httpx.ReadTimeout("timeout")
+
+        with self.assertRaises(RequestTimeoutError) as ctx:
+            await self.client(handler=handler).brands.get_by_id(7)
+        error = ctx.exception
+        self.assertEqual(
+            (error.operation, error.status, error.request_id), ("brands.lookup", None, None)
+        )
 
     async def test_invalid_shapes(self):
         client = self.client(auth(), ok([]), ok({"marcas": []}))
-        with self.assertRaises(InvalidResponseError):
+        with self.assertRaises(InvalidResponseError) as ctx:
             await client.brands.get_by_id(1)
+        self.assertEqual(ctx.exception.operation, "brands.lookup")
         with self.assertRaises(InvalidResponseError):
             await client.brands.list()
 
@@ -67,4 +104,7 @@ class BrandsTests(Case):
         client = self.client(auth(), response)
         with self.assertRaises(InvalidResponseError) as ctx:
             await client.brands.list()
-        self.assertEqual(ctx.exception.request_id, "r2")
+        error = ctx.exception
+        self.assertEqual(
+            (error.operation, error.status, error.request_id), ("brands.list", 200, "r2")
+        )

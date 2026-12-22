@@ -47,20 +47,26 @@ class LimitsTests(Case):
         self.assertEqual(self.times, [0, 0, 8, 8])
 
     async def test_pause_survives_deadline_and_is_scoped(self):
-        client = self.client(auth(), limited(20), ok(), ok(PAGE), timeout=10)
-        with self.assertRaises(RateLimitError):
+        client = self.client(
+            auth(), limited(20), ok(), ok({"categorias": [], "info": {}}), ok(PAGE), timeout=10
+        )
+        with self.assertRaises(RateLimitError) as ctx:
             await client.brands.list()
-        client._session._limits.pause("list", 2)
-        with self.assertRaises(RateLimitError):
+        self.assertEqual((ctx.exception.operation, ctx.exception.status), ("brands.list", 429))
+        client._session._limits.pause("brands.list", 2)
+        with self.assertRaises(RateLimitError) as ctx:
             await client.brands.list(offset=1)
+        self.assertEqual(ctx.exception.operation, "brands.list")
+        self.assertEqual(ctx.exception.retry_after, 20)
         await client.brands.get_by_id(1)
+        await client.categories.list()
         self.now = 15
         await client.brands.list()
-        self.assertEqual(self.times, [0, 0, 0, 20])
+        self.assertEqual(self.times, [0, 0, 0, 0, 20])
 
     async def test_auth_quota_respects_original_deadline(self):
         client = self.client(auth(), httpx.Response(401), timeout=3)
-        client._session._limits.pause("lookup", 2)
+        client._session._limits.pause("brands.lookup", 2)
         client._session._limits.pause("auth", 0)
         # First login at t=0. Force a later cooldown before the renewal.
         original_sleep = client._session._limits.sleep
