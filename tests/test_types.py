@@ -15,6 +15,9 @@ from pyuappi import (
     CategoryPage,
     CategoryUpdate,
     CompositionChange,
+    MediaInput,
+    MediaResult,
+    MediaUpdate,
     Order,
     OrderBlockingPage,
     OrderPage,
@@ -75,6 +78,17 @@ async def check_products(client: UappiClient) -> None:
     assert_type(await products.queue(), ProductQueue)
     assert_type(await products.update_stock([{"sku": "abc", "estoque": 0}]), BatchResult)
     assert_type(await products.update(1, {"ativo": False}), Product)
+
+
+async def check_media(client: UappiClient) -> None:
+    images: list[MediaInput] = [
+        {"tipo": "imagem", "url": "https://example.org/a.jpg"},
+        {"tipo": "imagem", "arquivoCodificado": "YQ=="},
+    ]
+    result = assert_type(await client.media.create("0012", images), list[MediaResult])
+    change: MediaUpdate = {"id": result[0]["id"], "ordem": 1}
+    assert_type(await client.media.update(12, [change]), list[MediaResult])
+    assert_type(await client.media.delete([change["id"]]), None)
 
 
 async def check_orders(client: UappiClient) -> None:

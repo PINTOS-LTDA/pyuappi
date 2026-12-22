@@ -89,7 +89,14 @@ CATEGORY_ROUTES = {
     "categories.update_batch": Route("PUT", "categories/batch", 120, collection="categorias"),
 }
 
+MEDIA_ROUTES = {
+    "media.create": Route("POST", "media/products/{}", 10),
+    "media.update": Route("PUT", "media/products/{}", 120),
+    "media.delete": Route("DELETE", "media/products", 120, status=204),
+}
+
 ROUTES = {
+    **MEDIA_ROUTES,
     **CATEGORY_ROUTES,
     **ORDER_ROUTES,
     "auth": Route("POST", "auth", 30, status=201),

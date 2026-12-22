@@ -6,11 +6,24 @@ from ..errors import InvalidResponseError
 from .routes import ROUTES
 
 
-def json_object(response: httpx.Response, operation: str) -> dict[str, object]:
+def _json(response: httpx.Response) -> object:
     try:
-        data = response.json()
+        return response.json()
     except ValueError:
-        data = None
+        return None
+
+
+def json_list(response: httpx.Response, operation: str) -> list[dict[str, object]]:
+    data = _json(response)
+    if not isinstance(data, list) or not all(isinstance(item, dict) for item in data):
+        raise InvalidResponseError(
+            operation, response.status_code, response.headers.get("Request-Id")
+        )
+    return data
+
+
+def json_object(response: httpx.Response, operation: str) -> dict[str, object]:
+    data = _json(response)
     if not isinstance(data, dict):
         raise InvalidResponseError(
             operation, response.status_code, response.headers.get("Request-Id")

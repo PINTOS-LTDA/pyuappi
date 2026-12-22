@@ -7,8 +7,10 @@ from .categories import Categories
 from .infrastructure.brands import UappiBrandReader
 from .infrastructure.categories import UappiCategories
 from .infrastructure.http import UappiHTTP
+from .infrastructure.media import UappiMedia
 from .infrastructure.orders import UappiOrders
 from .infrastructure.products import UappiProducts
+from .media import Media
 from .orders import Orders
 from .products import Products
 
@@ -33,6 +35,7 @@ class UappiClient:
             transport=transport,
         )
         self.categories = Categories(UappiCategories(self._session))
+        self.media = Media(UappiMedia(self._session))
         self.products = Products(UappiProducts(self._session))
         self.orders = Orders(UappiOrders(self._session))
         self.brands = Brands(UappiBrandReader(self._session))

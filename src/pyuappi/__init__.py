@@ -21,6 +21,7 @@ from .errors import (
     TransportError,
     UappiError,
 )
+from .media import Base64Image, MediaInput, MediaResult, MediaUpdate, URLImage
 from .orders.models import (
     BlockingUpdate,
     CompositionChange,
@@ -64,6 +65,7 @@ __all__ = [
     "AttributeGroup",
     "AttributePage",
     "AuthenticationError",
+    "Base64Image",
     "BatchResult",
     "BlockingUpdate",
     "Brand",
@@ -82,6 +84,9 @@ __all__ = [
     "Indication",
     "InternalSaleInput",
     "InvalidResponseError",
+    "MediaInput",
+    "MediaResult",
+    "MediaUpdate",
     "Order",
     "OrderBlockingPage",
     "OrderInfo",
@@ -111,6 +116,7 @@ __all__ = [
     "StockAlertQueue",
     "StockUpdate",
     "TransportError",
+    "URLImage",
     "UappiClient",
     "UappiError",
 ]
